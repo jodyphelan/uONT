@@ -40,6 +40,7 @@ DEFAULT_CLI_DEPENDENCIES = [
     "metaMDBG",
     "nextDenovo",
     "nextPolish",
+    "raven",
 ]
 
 def get_software_version(tool: str) -> str:
@@ -70,8 +71,12 @@ def get_software_version(tool: str) -> str:
         "plassembler": "plassembler --version",
         "myloasm": "myloasm --version",
         "nextDenovo": "nextDenovo --version",
+        "nextdenovo": "nextDenovo --version",
         "nextPolish": "nextPolish --version",
+        "nextpolish": "nextPolish --version",
         "metaMDBG": "metaMDBG --version",
+        "metamdbg": "metaMDBG --version",
+        "raven": "raven --version",
     }
     regex = {
         "autocycler": r"autocycler\s+v?([0-9][0-9A-Za-z_.-]*)",
@@ -95,8 +100,12 @@ def get_software_version(tool: str) -> str:
         "plassembler": r"plassembler\s+v?([0-9][0-9A-Za-z_.-]*)",
         "myloasm": r"myloasm\s+v?([0-9][0-9A-Za-z_.-]*)",
         "nextDenovo": r"nextDenovo\s+v?([0-9][0-9A-Za-z_.-]*)",
+        "nextdenovo": r"nextDenovo\s+v?([0-9][0-9A-Za-z_.-]*)",
         "nextPolish": r"nextPolish\s+v?([0-9][0-9A-Za-z_.-]*)",
+        "nextpolish": r"nextPolish\s+v?([0-9][0-9A-Za-z_.-]*)",
         "metaMDBG": r"Version: 1.4\s+([0-9][0-9A-Za-z_.-]*)",
+        "metamdbg": r"Version: 1.4\s+([0-9][0-9A-Za-z_.-]*)",
+        "raven": r"([0-9][0-9A-Za-z_.-]*)",
     }
 
     if tool not in cmds:
