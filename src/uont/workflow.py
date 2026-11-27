@@ -9,9 +9,10 @@ from importlib import import_module
 import shutil
 from types import SimpleNamespace
 from typing import Any, Dict, Optional, Tuple
+import json
 
     
-from .jobs import extract_nanostats_metrics, job_assemble_autocycler, bam2fastq, job_create_fake_asm, job_bam_to_fastq, job_dehumanise_hostile, job_get_contig_depths, job_nanoplot, job_ont_pre_assembly_qc, generate_low_dp_mask, job_collate_fasta_consensus, job_collate_flagstat_jsons, job_map_reads_minimap2, job_mapping_stats_flagstat, job_mask_low_dp_regions, job_remove_adapters_porechop, job_reorient_contigs_dnaapler, job_rmlst, job_split_fasta, job_write_report
+from .jobs import bam_get_num_reads, fastq_get_num_reads, extract_nanostats_metrics, job_assemble_autocycler, bam2fastq, job_create_fake_asm, job_bam_to_fastq, job_dehumanise_hostile, job_get_contig_depths, job_nanoplot, job_ont_pre_assembly_qc, generate_low_dp_mask, job_collate_fasta_consensus, job_collate_flagstat_jsons, job_map_reads_minimap2, job_mapping_stats_flagstat, job_mask_low_dp_regions, job_remove_adapters_porechop, job_reorient_contigs_dnaapler, job_rmlst, job_split_fasta, job_write_report
 from .types import FullPath
 
 from .process import (
@@ -42,6 +43,7 @@ def wf_scrub(
     output_reads: FullPath,
     tools: SimpleNamespace,
     threads: int = 4,
+    report_file: Optional[FullPath] = None,
     dehumanise: bool = True,
     sequencing_kit: Optional[str] = None,
     write_fastq: bool = True,
@@ -54,10 +56,11 @@ def wf_scrub(
         2. Generate QC reports with the selected qc tool.
 
     Args:
-        input_fastq (FullPath): Path to the input raw fastq file.
-        output_fastq (FullPath): Path to the output fastq file.
+        input_reads (FullPath): Path to the input raw fastq or BAM file.
+        output_reads (FullPath): Path to the output fastq or BAM file.
         tools (SimpleNamespace): Tool selections (fastq_filter, qc).
         threads (int): Number of threads to use. Defaults to 4.
+        report_file (Optional[FullPath]): Path to the JSON report file. Defaults to None.
     Returns:
         None
     """
@@ -86,8 +89,16 @@ def wf_scrub(
     if input_filetype == "bam" and write_fastq:
         fastq_output = f"{os.path.splitext(output_reads)[0]}.fastq.gz"
         logging.info(f"Converting filtered BAM to FASTQ: {fastq_output}")
+        print(filtered_reads)
         bam2fastq(input_bam=filtered_reads, output_fastq=fastq_output, threads=threads)
 
+    if report_file:
+        if input_filetype == "bam":
+            num_reads = bam_get_num_reads(filtered_reads)
+            json.dump({"num_reads": num_reads}, open(report_file, "w"))
+        else:
+            num_reads = fastq_get_num_reads(filtered_reads)
+            json.dump({"num_reads": num_reads}, open(report_file, "w"))
     shutil.move(filtered_reads, output_reads)
 
 

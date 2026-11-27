@@ -294,6 +294,11 @@ def cli_uont():
         help="Output HTS (bam or fastq) file for the scrubbed reads",
     )
     scrub_wf_parser.add_argument(
+        "--report-file",
+        type=file_path,
+        help="Path to the JSON report file where read statistics will be written",
+    )
+    scrub_wf_parser.add_argument(
         "--threads",
         type=int,
         default=4,
@@ -765,6 +770,7 @@ def cli_uont():
                 output_reads=args.output_reads,
                 tools=tools,
                 threads=args.threads,
+                report_file=args.report_file,
                 dehumanise=args.dehumanise,
                 sequencing_kit=args.sequencing_kit,
                 write_fastq=args.write_fastq

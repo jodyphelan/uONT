@@ -3,7 +3,7 @@ A package to process ONT data
 to a polished assembly
 """
 
-__version__ = "0.27.8"
+__version__ = "0.28.0"
 
 import logging
 from rich.logging import RichHandler

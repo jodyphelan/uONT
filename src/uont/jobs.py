@@ -26,6 +26,7 @@ from .utils import get_filetype, run_cmd, run_in_tempdir, timeit, g, return_job_
 from .types import FullPath, QCMetrics
 from .qc import Fasta
 from joblib import Parallel, delayed
+import pysam
 
 
 
@@ -658,6 +659,43 @@ def job_downsample_filtlong(
     g[f'tool_version:filtlong'] = get_software_version('filtlong')
     cmd = f"filtlong --target_bases {target_bases} --mean_q_weight 10 {input_fastq} | pigz -p {threads} -c > {output_fastq}"
     run_cmd(cmd)
+
+def bam_get_num_reads(input_bam: FullPath) -> int:
+    """Get the number of reads in a BAM file.
+
+    Args:
+        input_bam (FullPath): Path to input BAM file.
+
+    Returns:
+        int: Number of reads in the BAM file.
+    """
+    print(input_bam)
+    # print size of the BAM file
+    print(f"Size of BAM file {input_bam}: {os.path.getsize(input_bam)} bytes")
+    # index the BAM file if it doesn't already have an index
+    if not os.path.exists(input_bam + ".bai"):
+        run_cmd(f"samtools index {input_bam}")
+    bam = pysam.AlignmentFile(input_bam, "rb", check_sq=False)
+    for i,rec in enumerate(bam):
+        pass
+    num_reads = i + 1
+    bam.close()
+    return num_reads
+
+def fastq_get_num_reads(input_fastq: FullPath) -> int:
+    """Get the number of reads in a FASTQ file.
+
+    Args:
+        input_fastq (FullPath): Path to input FASTQ file.
+
+    Returns:
+        int: Number of reads in the FASTQ file.
+    """
+    import gzip
+    open_func = gzip.open if input_fastq.endswith(".gz") else open
+    with open_func(input_fastq, "rt") as f:
+        num_reads = sum(1 for _ in f) // 4
+    return num_reads
 
 @return_job_status
 @timeit
@@ -1664,13 +1702,13 @@ def job_write_report(
     Returns:
         None
     """
-    print("*" * 80)
+
     d = {
         "uont version": g['uont_version'],
         "input command": g['input_command'],
         "timestamp": datetime.datetime.now().isoformat(),
         "pipeline": {
-            "assemblers_used": g['assemblers_used'],
+            "assemblers_used": g['assemblers_used'] if 'assemblers_used' in g else [],
             "tool_versions": {}
         }
 
