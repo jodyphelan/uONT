@@ -191,8 +191,8 @@ def cli_uont():
     )
     parent_parser.add_argument(
         "--preserve-temp-dirs",
-        action="store_true",
-        help="Preserve temporary directories for debugging",
+        type=str,
+        help="Preserve temporary directories for debugging. Provide the path to the directory where temporary directories should be moved.",
     )
     parent_parser.add_argument(
         "--log-file",
@@ -747,6 +747,7 @@ def cli_uont():
     configure_logging(debug=args.debug, log_file=args.log_file)
     if args.preserve_temp_dirs:
         uont.PRESERVE_TEMP_DIRS = True
+        uont.RUN_DIR = args.preserve_temp_dirs
 
     config_data = load_yaml_config(args.config) if args.config else None
 

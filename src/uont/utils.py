@@ -307,6 +307,10 @@ def run_in_tempdir(func):
             os.chdir(cwd)
             if uont.PRESERVE_TEMP_DIRS:
                 logging.error(f"Error in {func.__name__}, preserving temp directory: {tmpdir}")
+                logging.debug(f"Moving temporary directory {tmpdir} to {uont.RUN_DIR} for debugging purposes")
+                if not os.path.exists(uont.RUN_DIR):
+                    os.makedirs(uont.RUN_DIR, exist_ok=True)
+                shutil.move(tmpdir, uont.RUN_DIR)
             else:
                 shutil.rmtree(tmpdir, ignore_errors=True)
             raise

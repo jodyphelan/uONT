@@ -3,9 +3,10 @@ A package to process ONT data
 to a polished assembly
 """
 
-__version__ = "0.28.0"
+__version__ = "0.28.1"
 
 import logging
+import os
 from rich.logging import RichHandler
 
 # Configure logging with rich
@@ -70,3 +71,4 @@ __all__ = [
 ]
 
 PRESERVE_TEMP_DIRS = False
+RUN_DIR = os.getcwd()
